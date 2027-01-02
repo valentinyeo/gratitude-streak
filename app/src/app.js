@@ -121,8 +121,8 @@ if (hour()) {
 /* ---------- vibrations ---------- */
 const shaking = flag("climb-shake"), buzz = () => { if (shaking.on) Haptics.impact({ style: ImpactStyle.Light }).catch(() => {}); };
 
-/* ---------- the iPhone's keyboard lies over the page, and only its plugin says how high it is ---------- */
-const lift = (high) => { document.body.style.bottom = high ? `${high}px` : ""; };
+/* ---------- the iPhone's keyboard lies over the page, and only its plugin says how high it is. The page's own room for the line at the bottom of the screen isn't needed then ---------- */
+const lift = (high) => { document.body.style.bottom = high ? `calc(${high + 8}px - env(safe-area-inset-bottom))` : ""; };
 addEventListener("keyboardWillShow", (e) => lift(e.keyboardHeight));
 addEventListener("keyboardWillHide", () => lift(0));
 

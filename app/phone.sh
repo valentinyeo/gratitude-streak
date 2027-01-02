@@ -6,8 +6,6 @@ mkdir -p shots
 app=net.yeoux.gratitudestreak
 if [ "$1" = android ]; then
   adb() { timeout -k 5 90 "$ANDROID_HOME/platform-tools/adb" "$@"; }
-  # A note that the phone's own home screen is slow would catch the taps, so there is no home screen
-  adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher
   # Android counts in pixels, this script in points
   size=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1)
   dense=$(adb shell wm density | grep -oE '[0-9]+' | tail -1)
@@ -15,7 +13,9 @@ if [ "$1" = android ]; then
   adb install -r android/app/build/outputs/apk/release/app-release.apk
   begin() { adb shell am start -W -n $app/.MainActivity; }
   stop() { adb shell am force-stop $app; }
-  tap() { adb shell input tap $(($1 * dense / 160)) $(($2 * dense / 160)); }
+  # A note that the phone's own home screen is slow would catch the taps. It goes when the home screen starts over
+  clear() { if adb shell dumpsys window | grep -q 'Application Not Responding: com.google'; then echo 'closed a note of the home screen'; adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 3; fi; }
+  tap() { clear; adb shell input tap $(($1 * dense / 160)) $(($2 * dense / 160)); }
   # Word by word: this slow machine drops the end of a whole sentence
   say() { for word in $1; do adb shell input text "$word"; sleep 2; adb shell input keyevent 62; sleep 1; done; }
   enter() { adb shell input keyevent 66; }
@@ -44,7 +44,8 @@ fi
 step() { sleep "$2"; look "$1"; alive || { echo "the app is gone at $1"; exit 1; }; echo "$1"; }
 
 begin; step 1-home 40
-tap 100 280; step 2-feeling 20
+# Twice, because a slow machine can lose the first tap. The second one lands on his world, where it does nothing
+tap 100 280; sleep 12; tap 100 280; step 2-feeling 12
 # The first arrow only shows where he is, the next ones move
 keys=$((high - foot - 33))
 tap 51 $keys; sleep 3; tap 51 $keys; sleep 3; tap 51 $keys; step 3-picked 8
