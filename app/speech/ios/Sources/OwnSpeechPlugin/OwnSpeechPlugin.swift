@@ -128,7 +128,7 @@ public class OwnSpeechPlugin: CAPPlugin, CAPBridgedPlugin {
             if let result {
                 let text = result.bestTranscription.formattedString
                 // after a pause some versions of iOS start over with only the new words
-                if text.count < part.text.count / 2, text.split(separator: " ").first != part.text.split(separator: " ").first {
+                if !text.isEmpty, text.count < part.text.count / 2, text.split(separator: " ").first != part.text.split(separator: " ").first {
                     part.before = part.all
                 }
                 // the same words again are silence, and only new ones keep the microphone open
